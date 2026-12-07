@@ -197,14 +197,6 @@ FridgeIQ/
 - Optional accounts and database-backed preferences
 - Additional AI providers
 
-## Security and limitations
-
-Never commit API keys or local environment files. Use HTTPS in production. The planned frontend will keep API keys in memory rather than persistent browser storage. Provider requests may consume the user's quota and are subject to provider policies.
-
-Groq structured recipe generation has been manually demonstrated. Gemini integration is implemented but successful end-to-end generation remains unverified following provider availability errors. Retry and rate-limit runtime tests and a full security review are pending. Two moderate npm audit findings were reported during development.
-
-AI-generated recipes can contain inaccurate quantities, dietary classifications or cooking instructions. Pantry availability is assumed, and schema validation cannot guarantee culinary accuracy or food safety. Review recipes before cooking.
-
 ---
 
 Built as a learning-focused full-stack project exploring AI integration, modular backend architecture and practical everyday problems.
