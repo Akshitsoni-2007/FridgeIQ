@@ -1,3 +1,5 @@
+import { env } from "./env.config.js";
+
 export const retryConfig = Object.freeze({
     maxAttempts: 2,
     budgetMs: 45000,
@@ -8,11 +10,11 @@ export const retryConfig = Object.freeze({
 
 export const aiConfig = {
     gemini: {
-        model: process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
+        model: env.GEMINI_MODEL,
         timeoutMs: retryConfig.attemptTimeoutMs
     },
     groq: {
-        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+        model: env.GROQ_MODEL,
         timeoutMs: retryConfig.attemptTimeoutMs
     }
 };

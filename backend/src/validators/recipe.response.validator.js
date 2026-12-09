@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const nonEmpty = z.string().trim().min(1);
+const nonEmpty = z.string().trim().min(1).max(1000);
 const ingredient = z.strictObject({ name: nonEmpty, quantity: nonEmpty });
 const missingIngredient = ingredient.extend({ optional: z.boolean() });
 const substitution = z.strictObject({
@@ -19,7 +19,7 @@ const recipe = z.strictObject({
     availableIngredients: z.array(ingredient),
     pantryIngredients: z.array(ingredient),
     missingIngredients: z.array(missingIngredient),
-    instructions: z.array(nonEmpty).min(1),
+    instructions: z.array(nonEmpty).min(1).max(30),
     substitutions: z.array(substitution)
 });
 

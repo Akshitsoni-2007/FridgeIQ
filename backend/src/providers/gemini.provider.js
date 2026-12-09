@@ -26,13 +26,6 @@ export const geminiProvider = {
 
             return text;
         } catch (error) {
-            console.error("Gemini error:", {
-                name: error.name,
-                status: error.status,
-                code: error.code,
-                causeCode: error.cause?.code
-            });
-            
 
             if (error instanceof ApiError) throw error;
 

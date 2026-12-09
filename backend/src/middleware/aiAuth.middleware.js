@@ -1,6 +1,7 @@
 import { ApiError } from "../utils/ApiError.js";
 
 export const requireAiCredentials = (req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
     const apiKey = req.get("X-AI-API-Key")?.trim();
 
     if (!apiKey || apiKey.length > 512 || /[\s,]/.test(apiKey)) {

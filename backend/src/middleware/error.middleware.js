@@ -1,4 +1,5 @@
 import { ApiError } from "../utils/ApiError.js";
+import { logger } from "../utils/logger.js";
 
 export const notFound = (req, res, next) => {
     next(new ApiError(404, "Route not found"));
@@ -24,6 +25,6 @@ export const errorHandler = (err, req, res, next) => {
         });
     }
 
-    console.error("Unexpected request error");
+    logger.error({ requestId: req.requestId }, "Unexpected request error");
     return res.status(500).json({ success: false, message: "Internal server error" });
 };

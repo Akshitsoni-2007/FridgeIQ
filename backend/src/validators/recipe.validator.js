@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const recipeSchema = z.object({
-    ingredients: z.array(z.string().trim().min(1).max(80))
+    ingredients: z.array(z.string().trim().min(1).max(80)
+        .regex(/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} \p{Pd}’'().,/%&+]*$/u, "Use a plain ingredient name"))
         .min(1, "At least one ingredient is required").max(50),
     preferences: z.object({
         diet: z.enum(["vegetarian", "non-vegetarian", "vegan", "eggetarian", "any"]).optional(),
