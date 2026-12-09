@@ -4,7 +4,7 @@
 
 FridgeIQ is an AI-powered cooking assistant focused on practical Indian recipes. Enter the ingredients you already have, specify your dietary and meal preferences, and discover recipes that minimize additional purchases.
 
-> **Project status:** Active development — core backend implemented, Groq recipe generation demonstrated, backend hardening in progress. React frontend is planned.
+> **Project status:** Full-stack MVP implemented — React frontend connected to the Express recipe API. Production deployment and automated testing remain future work.
 
 ## Why FridgeIQ?
 
@@ -22,6 +22,10 @@ Deciding what to cook with limited ingredients can be harder than cooking itself
 - **Structured output:** JSON schema generation, Zod validation and ingredient classification checks.
 - **Resilience:** Bounded retries, exponential backoff with jitter, provider timeouts and centralized error handling.
 - **API protection:** Helmet, CORS and IP-based rate limiting.
+- **Responsive interface:** Dedicated landing page and recipe generator, ingredient chips, quick-add suggestions and preference controls.
+- **Recipe discovery:** Ranked recipe cards, match indicators, detailed cooking instructions, ingredient checklists and substitutions.
+- **AI settings:** Provider selection, masked API key input and temporary in-memory key storage.
+- **Generation feedback:** Loading skeletons, cancellation, empty states and actionable API errors.
 
 ## Tech stack
 
@@ -31,14 +35,14 @@ Deciding what to cook with limited ingredients can be harder than cooking itself
 | AI | Groq SDK, Google Gen AI SDK |
 | Validation | Zod, JSON Schema |
 | Security | Helmet, CORS, express-rate-limit |
-| Frontend | React (planned) |
+| Frontend | React, Vite, JavaScript, React Router, Tailwind CSS, Motion, Lucide React |
 | Database | None for the current MVP |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A[Client / Postman] --> B[Express API]
+    A[React frontend] -->|JSON request and BYOK header| B[Express API]
     B --> C[Rate limiting and input validation]
     C --> D[BYOK key middleware]
     D --> E[Recipe controller]
@@ -51,6 +55,7 @@ flowchart TD
     J --> K
     K --> L[Recipe scoring and ranking]
     L --> M[JSON response]
+    M --> N[Recipe cards and details]
     K -. Retryable failure .-> F
 ```
 
@@ -88,6 +93,47 @@ npm run dev
 ```
 
 For a normal server start, use `npm start`.
+
+### Start the frontend
+
+From the repository root, open a second terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173). The generator is available at `/generator`.
+
+The frontend defaults to `http://localhost:5000` for API requests. To override it, create `frontend/.env` using `frontend/.env.example`:
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:5000
+```
+
+Never place an AI API key in a Vite environment variable: client-side environment variables are public.
+
+### Using FridgeIQ
+
+1. Open the generator and add ingredients.
+2. Select dietary preferences, spice level, meal type and servings.
+3. Open AI Settings, choose Groq or Gemini and enter your own API key.
+4. Generate recipes and explore ranked matches.
+5. Open a recipe to view ingredient quantities, checklists, instructions and substitutions.
+
+The key is held in React memory, not localStorage or sessionStorage, and is cleared on refresh or leaving the generator. Provider usage may incur charges. Cancelling a request stops the browser from waiting for the response but does not guarantee cancellation of upstream AI processing.
+
+### Frontend build and checks
+
+```bash
+cd frontend
+npm run lint
+npm run build
+npm run preview
+```
+
+The production build is generated in `frontend/dist/`. Configure SPA routing fallback, an HTTPS API URL and the matching allowed frontend origin when deploying. Production hosting and security headers have not yet been verified.
 
 ## API reference
 
@@ -156,20 +202,37 @@ Rate-limit counters are currently in memory. The retry budget depends on provide
 ```text
 FridgeIQ/
 ├── README.md
-└── backend/
-    ├── server.js
+├── backend/
+│   ├── server.js
+│   ├── package.json
+│   └── src/
+│       ├── index.js
+│       ├── config/
+│       ├── controllers/
+│       ├── middleware/
+│       ├── prompts/
+│       ├── providers/
+│       ├── routes/
+│       ├── services/
+│       ├── utils/
+│       └── validators/
+└── frontend/
+    ├── .env.example
     ├── package.json
+    ├── public/
     └── src/
-        ├── index.js
-        ├── config/
-        ├── controllers/
-        ├── middleware/
-        ├── prompts/
-        ├── providers/
-        ├── routes/
-        ├── services/
-        ├── utils/
-        └── validators/
+        ├── App.jsx
+        ├── index.css
+        ├── pages/
+        │   ├── LandingPage.jsx
+        │   └── GeneratorPage.jsx
+        ├── features/
+        │   ├── ingredients/
+        │   ├── preferences/
+        │   ├── ai-config/
+        │   └── recipes/
+        └── lib/
+            └── api.js
 ```
 
 ## Development roadmap
@@ -184,8 +247,8 @@ FridgeIQ/
   - [ ] Secret-safe request logging
   - [ ] Graceful shutdown
   - [ ] Expanded API documentation
-- [ ] Phase 5 — React frontend and recipe discovery interface
-- [ ] Phase 6 — Frontend/backend integration, BYOK UI and error handling
+- [x] Phase 5 — React frontend and recipe discovery interface
+- [x] Phase 6 — Frontend/backend integration, BYOK UI and error handling
 - [ ] Phase 7 — Automated tests, production configuration and deployment
 
 ### Future possibilities

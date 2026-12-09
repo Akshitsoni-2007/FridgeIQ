@@ -1,0 +1,274 @@
+.generator {
+    padding-block: 48px 72px
+}
+
+.gen-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 14px
+}
+
+.gen-settings,
+.gen-add,
+.gen-generate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    border: 1px solid #d8dcd3;
+    border-radius: 12px;
+    padding: 11px 16px;
+    color: #304d3b;
+    background: #fff
+}
+
+.generator h1 {
+    font-size: clamp(40px, 5vw, 66px)
+}
+
+.gen-intro {
+    color: #62675e;
+    margin: 14px 0 32px;
+    line-height: 1.6
+}
+
+.gen-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 22px;
+    align-items: stretch
+}
+
+.gen-panel {
+    background: #fff;
+    border: 1px solid #deded4;
+    border-radius: 20px;
+    padding: 26px;
+    min-width: 0
+}
+
+.gen-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 26px
+}
+
+.gen-panel-heading>svg {
+    color: #304d3b;
+    flex-shrink: 0;
+    margin-top: 4px
+}
+
+.gen-panel h2 {
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -.035em;
+    line-height: 1.3
+}
+
+.gen-panel-heading p,
+.gen-hint {
+    color: #62675e;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 5px
+}
+
+.gen-panel label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px
+}
+
+.gen-input-row {
+    display: flex;
+    gap: 8px
+}
+
+.gen-panel input,
+.gen-panel select {
+    border: 1px solid #d8dcd3;
+    background: #faf9f6;
+    border-radius: 10px;
+    padding: 12px;
+    color: #20221f;
+    font: inherit;
+    font-size: 14px;
+    width: 100%;
+    min-width: 0
+}
+
+.gen-add,
+.gen-generate {
+    background: #304d3b;
+    color: white;
+    border-color: #304d3b
+}
+
+.gen-add {
+    flex-shrink: 0
+}
+
+.generator button:disabled {
+    opacity: .48;
+    cursor: not-allowed
+}
+
+.generator :is(button, input, select):focus-visible,
+.gen-settings:focus-visible {
+    outline: 3px solid #a66c28;
+    outline-offset: 3px
+}
+
+.gen-error {
+    color: #a32929;
+    font-size: 13px;
+    min-height: 20px;
+    margin-top: 5px
+}
+
+.gen-selection {
+    border-top: 1px solid #ecece5;
+    padding-top: 16px;
+    margin-top: 8px;
+    min-height: 112px
+}
+
+.gen-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #62675e;
+    margin-bottom: 12px
+}
+
+.gen-text-button {
+    color: #304d3b;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 13px;
+    cursor: pointer
+}
+
+.gen-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.gen-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #d8dcd3;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #304d3b;
+    overflow-wrap: anywhere;
+    max-width: 100%
+}
+
+.gen-chip.selected {
+    background: #e5ece0;
+    border-color: #e5ece0
+}
+
+.gen-quick {
+    border-top: 1px solid #ecece5;
+    padding-top: 18px;
+    margin-top: 18px
+}
+
+.gen-quick h3 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px
+}
+
+.gen-fields {
+    display: grid;
+    gap: 18px;
+    margin-bottom: 20px
+}
+
+.gen-generate {
+    width: 100%;
+    margin-top: 22px;
+    padding: 16px
+}
+
+.gen-results {
+    text-align: center;
+    border-top: 1px solid #deded4;
+    margin-top: 40px;
+    padding: 48px 16px
+}
+
+.gen-results>svg {
+    margin: 0 auto 16px;
+    color: #789071
+}
+
+.gen-results h2 {
+    font-size: 32px
+}
+
+.gen-results p {
+    color: #62675e;
+    margin: 12px auto 0;
+    max-width: 480px;
+    line-height: 1.6
+}
+
+.gen-notice {
+    font-size: 13px;
+    color: #62675e;
+    margin-top: 12px;
+    text-align: center
+}
+
+.gen-settings:disabled {
+    opacity: .6;
+    cursor: not-allowed
+}
+
+@media(max-width:760px) {
+    .gen-grid {
+        grid-template-columns: 1fr
+    }
+
+    .generator {
+        padding-block: 30px 48px
+    }
+
+    .gen-panel {
+        padding: 20px
+    }
+
+    .gen-nav-actions {
+        gap: 10px
+    }
+
+    .gen-settings {
+        padding: 9px;
+        font-size: 12px
+    }
+
+    .gen-nav-actions>a {
+        font-size: 12px
+    }
+
+    .gen-results {
+        padding-block: 36px
+    }
+}

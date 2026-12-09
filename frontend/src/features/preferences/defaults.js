@@ -1,0 +1,1 @@
+export const defaultPreferences = {diet:'any',spiceLevel:'medium',mealType:'any',servings:2}

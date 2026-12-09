@@ -1,0 +1,3 @@
+export default function RecipeSkeleton(){
+  return <section className="recipe-results" aria-busy="true"><div role="status"><h2>Finding your next meal</h2><p className="recipe-description">Exploring recipes based on your ingredients. This may take a little while.</p></div><div className="recipe-grid" aria-hidden="true">{[1,2,3].map(i=><div className="recipe-card recipe-skeleton" key={i}>{[35,85,100,75,100,60,100].map((width,j)=><div key={j} style={{width:width+'%',height:j===1?30:j===6?42:14}}/>)}</div>)}</div></section>
+}
