@@ -11,12 +11,13 @@ import { notFound, errorHandler } from "./middleware/error.middleware.js";
 import { requestLogger } from "./middleware/requestLogger.middleware.js";
 
 const app = express();
+app.set("trust proxy", env.TRUST_PROXY_HOPS === 0 ? false : env.TRUST_PROXY_HOPS);
 app.use(requestLogger);
 
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({
-    origin: env.CLIENT_URL,
+    origin: (origin, callback) => callback(null, origin === env.CLIENT_URL),
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type", "X-AI-API-Key"],
     exposedHeaders: ["RateLimit", "RateLimit-Policy", "Retry-After", "X-Request-Id"],

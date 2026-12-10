@@ -14,7 +14,8 @@ const DEFAULT_PREFERENCES = {
     servings: 2
 };
 
-export const generateRecipes = async ({ ingredients, preferences = {}, ai }, { apiKey }) => {
+export const generateRecipes = async ({ ingredients, preferences = {}, ai }, { apiKey }, signal) => {
+    signal?.throwIfAborted();
     const normalizedIngredients = [...new Set(
         ingredients.map(ingredient => ingredient.trim().toLowerCase())
     )];
@@ -29,7 +30,8 @@ export const generateRecipes = async ({ ingredients, preferences = {}, ai }, { a
             ...prompt,
             apiKey,
             model: aiConfig[ai.provider].model,
-            timeoutMs
+            timeoutMs,
+            signal
         });
 
         let parsed;
@@ -45,7 +47,7 @@ export const generateRecipes = async ({ ingredients, preferences = {}, ai }, { a
         }
 
         return rankRecipes(result.data.recipes);
-    }, { attemptTimeoutMs: aiConfig[ai.provider].timeoutMs });
+    }, { attemptTimeoutMs: aiConfig[ai.provider].timeoutMs, signal });
 
     return { provider: ai.provider, recipes };
 };

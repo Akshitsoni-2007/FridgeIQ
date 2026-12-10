@@ -9,6 +9,26 @@ before(async () => {
     await once(server, "listening");
     base = `http://127.0.0.1:${server.address().port}`;
 });
+
+test("CORS permits configured origin only", async () => {
+    const { env } = await import("../src/config/env.config.js");
+    const allowed = await fetch(base + "/api/recipes/generate", {
+        method: "OPTIONS",
+        headers: {
+            Origin: env.CLIENT_URL,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,x-ai-api-key"
+        }
+    });
+    assert.equal(allowed.status, 204);
+    assert.equal(allowed.headers.get("access-control-allow-origin"), env.CLIENT_URL);
+    assert.match(allowed.headers.get("access-control-allow-headers"), /X-AI-API-Key/i);
+    const denied = await fetch(base + "/api/health", {
+        headers: { Origin: "https://untrusted.invalid" }
+    });
+    assert.equal(denied.headers.get("access-control-allow-origin"), null);
+    await denied.json();
+});
 after(async () => {
     if (server) await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
 });

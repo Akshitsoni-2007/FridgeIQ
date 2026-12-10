@@ -3,8 +3,9 @@ import { ApiError } from "../utils/ApiError.js";
 import { aiConfig } from "../config/ai.config.js";
 
 export const geminiProvider = {
-    async generate({ systemPrompt, userPrompt, responseSchema, apiKey, model, timeoutMs = aiConfig.gemini.timeoutMs }) {
-        const signal = AbortSignal.timeout(timeoutMs);
+    async generate({ systemPrompt, userPrompt, responseSchema, apiKey, model, timeoutMs = aiConfig.gemini.timeoutMs, signal: clientSignal }) {
+        const timeout = AbortSignal.timeout(timeoutMs);
+        const signal = clientSignal ? AbortSignal.any([clientSignal, timeout]) : timeout;
 
         try {
             const ai = new GoogleGenAI({ apiKey, vertexai: false });
@@ -26,6 +27,7 @@ export const geminiProvider = {
 
             return text;
         } catch (error) {
+            clientSignal?.throwIfAborted();
 
             if (error instanceof ApiError) throw error;
 

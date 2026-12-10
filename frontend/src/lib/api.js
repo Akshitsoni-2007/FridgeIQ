@@ -1,4 +1,6 @@
-const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '')
+import { resolveApiBaseUrl } from './api-config'
+
+const baseUrl = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL, import.meta.env.PROD)
 const messages = {
   400:'Check your ingredients and preferences and try again.',
   401:'Your API key is missing or invalid. Check AI settings.',
@@ -7,7 +9,7 @@ const messages = {
   429:'Rate limit reached. Wait before trying again.',
   500:'The server encountered an error. Try again later.',
   502:'The AI provider returned an unusable response. Try again.',
-  503:'The AI provider is temporarily unavailable.',
+  503:'Recipe generation is busy or temporarily unavailable. Please try again shortly.',
   504:'Recipe generation timed out. Try again.'
 }
 export async function generateRecipes({ingredients,preferences,provider,key,signal}) {

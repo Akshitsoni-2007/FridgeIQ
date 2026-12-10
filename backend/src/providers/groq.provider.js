@@ -3,7 +3,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { aiConfig } from "../config/ai.config.js";
 
 export const groqProvider = {
-    async generate({ systemPrompt, userPrompt, responseSchema, apiKey, model, timeoutMs = aiConfig.groq.timeoutMs }) {
+    async generate({ systemPrompt, userPrompt, responseSchema, apiKey, model, timeoutMs = aiConfig.groq.timeoutMs, signal }) {
         try {
             const client = new Groq({
                 apiKey,
@@ -22,7 +22,7 @@ export const groqProvider = {
                     json_schema: { name: "recipe_response", strict: true, schema: responseSchema }
                 },
                 max_completion_tokens: 4096
-            });
+            }, { signal });
 
             const text = response.choices?.[0]?.message?.content;
             if (!text?.trim()) {
@@ -31,6 +31,7 @@ export const groqProvider = {
 
             return text;
         } catch (error) {
+            signal?.throwIfAborted();
             if (error instanceof ApiError) throw error;
 
             const status = Number(error.status);

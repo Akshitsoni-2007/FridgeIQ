@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import {
-  ArrowUpRight,
   Carrot,
   CookingPot,
   Leaf,
