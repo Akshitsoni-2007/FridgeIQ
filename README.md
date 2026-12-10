@@ -32,6 +32,24 @@ Deciding what to cook with limited ingredients can be harder than cooking itself
 - **AI settings:** Provider selection, masked API key input and temporary in-memory key storage.
 - **Generation feedback:** Loading skeletons, cancellation, empty states and actionable API errors.
 
+## Screenshots
+
+### Landing page
+
+![Landing page](screenshots/Landing.png)
+
+### Recipe generator
+
+![Recipe generator](screenshots/generator.png)
+
+### Recipe results
+
+![Recipe results](screenshots/Result.png)
+
+### Recipe details
+
+![Recipe details](screenshots/details.png)
+
 ## Tech stack
 
 | Layer | Technology |
