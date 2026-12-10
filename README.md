@@ -4,7 +4,11 @@
 
 FridgeIQ is an AI-powered cooking assistant focused on practical Indian recipes. Enter the ingredients you already have, specify your dietary and meal preferences, and discover recipes that minimize additional purchases.
 
-> **Project status:** Full-stack MVP implemented — React frontend connected to the Express recipe API. Production deployment and automated testing remain future work.
+> **Project status:** Live full-stack MVP, with frontend and backend deployed separately on Vercel.
+
+**[Try FridgeIQ](https://fridge-iq-prod.vercel.app)** · [API health endpoint](https://fridge-iq.vercel.app/api/health)
+
+Bring your own Groq or Gemini API key to generate recipes.
 
 ## Why FridgeIQ?
 
@@ -20,8 +24,9 @@ Deciding what to cook with limited ingredients can be harder than cooking itself
 - **Bring Your Own Key (BYOK):** Supply your own AI provider API key with each request. The application is designed not to persist these keys.
 - **Multiple AI providers:** Groq and Google Gemini behind a shared provider interface.
 - **Structured output:** JSON schema generation, Zod validation and ingredient classification checks.
-- **Resilience:** Bounded retries, exponential backoff with jitter, provider timeouts and centralized error handling.
-- **API protection:** Helmet, CORS and IP-based rate limiting.
+- **Resilience:** Bounded retries, exponential backoff with jitter, provider timeouts, cancellation propagation, concurrency control and centralized error handling.
+- **API protection:** Helmet, strict origin-based CORS, IP-based rate limiting and secret-safe structured logging.
+- **Production configuration:** Validated environment variables, HTTPS-only production API connections, Content Security Policy and security headers.
 - **Responsive interface:** Dedicated landing page and recipe generator, ingredient chips, quick-add suggestions and preference controls.
 - **Recipe discovery:** Ranked recipe cards, match indicators, detailed cooking instructions, ingredient checklists and substitutions.
 - **AI settings:** Provider selection, masked API key input and temporary in-memory key storage.
@@ -37,15 +42,17 @@ Deciding what to cook with limited ingredients can be harder than cooking itself
 | Security | Helmet, CORS, express-rate-limit |
 | Frontend | React, Vite, JavaScript, React Router, Tailwind CSS, Motion, Lucide React |
 | Database | None for the current MVP |
+| Testing | Node.js built-in test runner, Oxlint |
+| Deployment | Vercel (separate frontend and backend projects) |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A[React frontend] -->|JSON request and BYOK header| B[Express API]
+    A[React frontend on Vercel] -->|HTTPS JSON request and BYOK header| B[Express API on Vercel]
     B --> C[Rate limiting and input validation]
     C --> D[BYOK key middleware]
-    D --> E[Recipe controller]
+    D --> E[Recipe controller and concurrency limiter]
     E --> F[Recipe service]
     F --> G[Pantry and prompt builder]
     G --> H[Provider factory]
@@ -65,7 +72,7 @@ Provider-specific logic is separated from recipe generation, allowing additional
 
 ### Prerequisites
 
-- Node.js 22 or newer and npm
+- Node.js 24.x and npm
 - A Groq or Gemini API key
 
 ### Installation
@@ -81,7 +88,11 @@ Create a local `backend/.env` file:
 
 ```dotenv
 PORT=5000
+NODE_ENV=development
 CLIENT_URL=http://localhost:5173
+TRUST_PROXY_HOPS=0
+MAX_CONCURRENT_GENERATIONS=5
+SHUTDOWN_TIMEOUT_MS=25000
 ```
 
 Optional model overrides: `GROQ_MODEL` and `GEMINI_MODEL`. Use model identifiers supported by your provider and its structured-output API.
@@ -122,18 +133,58 @@ Never place an AI API key in a Vite environment variable: client-side environmen
 4. Generate recipes and explore ranked matches.
 5. Open a recipe to view ingredient quantities, checklists, instructions and substitutions.
 
-The key is held in React memory, not localStorage or sessionStorage, and is cleared on refresh or leaving the generator. Provider usage may incur charges. Cancelling a request stops the browser from waiting for the response but does not guarantee cancellation of upstream AI processing.
+The key is held in React memory, not localStorage or sessionStorage, and is cleared on refresh or leaving the generator. It is transmitted to the backend over HTTPS in production and used to authenticate with the selected provider. Provider usage may incur charges. Cancelling a request stops the browser from waiting, and the backend attempts to propagate cancellation to the provider when it detects a disconnect. Upstream processing and billing may still continue.
 
 ### Frontend build and checks
 
 ```bash
 cd frontend
+npm test
 npm run lint
+```
+
+Run backend tests separately from the repository root:
+
+```bash
+cd backend
+npm test
+```
+
+### Production deployment
+
+The repository is deployed as two Vercel projects:
+
+| Setting | Frontend | Backend |
+| --- | --- | --- |
+| Root directory | `frontend` | `backend` |
+| Live origin | https://fridge-iq-prod.vercel.app | https://fridge-iq.vercel.app |
+| Runtime | Vite static build | Express on Vercel |
+
+Frontend production environment:
+
+```dotenv
+VITE_API_BASE_URL=https://fridge-iq.vercel.app
+```
+
+Backend production environment:
+
+```dotenv
+NODE_ENV=production
+CLIENT_URL=https://fridge-iq-prod.vercel.app
+```
+
+For your own deployment, replace these origins with your own HTTPS URLs. Configure trusted proxy hops according to the actual hosting topology. Redeploy after changing environment variables. No provider API keys are needed in either project's environment.
+
+With a valid HTTPS API origin configured in the frontend environment, run:
+
+```bash
 npm run build
 npm run preview
 ```
 
-The production build is generated in `frontend/dist/`. Configure SPA routing fallback, an HTTPS API URL and the matching allowed frontend origin when deploying. Production hosting and security headers have not yet been verified.
+The build is generated in `frontend/dist/`. Production builds reject missing or insecure API origins. Vite generates the CSP using the configured API origin, and `frontend/vercel.json` configures SPA routing and HTTP security headers.
+
+The live deployment is operational; comprehensive browser, provider cancellation and production load testing remain follow-up work.
 
 ## API reference
 
@@ -193,9 +244,10 @@ Pantry ingredients and optional missing ingredients are excluded. A recipe with 
 - General API: 100 requests per 15 minutes per IP.
 - Recipe generation: 10 requests per minute per IP.
 - Health endpoint: exempt.
+- Concurrent recipe generations: five per backend instance by default, configurable with `MAX_CONCURRENT_GENERATIONS`.
 - AI generation: up to two attempts, 20-second per-attempt timeout, 45-second retry budget and 400–600 ms initial retry delay.
 
-Rate-limit counters are currently in memory. The retry budget depends on provider timeout enforcement.
+Rate-limit counters and concurrency slots are held in memory per backend instance, not globally across Vercel instances. The retry budget depends on provider timeout enforcement. Custom graceful shutdown applies to standalone Node.js hosting; Vercel manages its own runtime lifecycle.
 
 ## Project structure
 
@@ -204,11 +256,14 @@ FridgeIQ/
 ├── README.md
 ├── backend/
 │   ├── server.js
+│   ├── .env.example
 │   ├── package.json
+│   ├── test/
 │   └── src/
 │       ├── index.js
 │       ├── config/
 │       ├── controllers/
+│       ├── docs/
 │       ├── middleware/
 │       ├── prompts/
 │       ├── providers/
@@ -219,6 +274,9 @@ FridgeIQ/
 └── frontend/
     ├── .env.example
     ├── package.json
+    ├── vercel.json
+    ├── vite.config.js
+    ├── test/
     ├── public/
     └── src/
         ├── App.jsx
@@ -232,7 +290,9 @@ FridgeIQ/
         │   ├── ai-config/
         │   └── recipes/
         └── lib/
-            └── api.js
+            ├── api.js
+            ├── api-config.js
+            └── content-security-policy.js
 ```
 
 ## Development roadmap
@@ -240,19 +300,21 @@ FridgeIQ/
 - [x] Phase 1 — Project setup and backend architecture
 - [x] Phase 2 — Core API and request validation
 - [x] Phase 3 — AI integration, pantry management, scoring and retry implementation
-- [ ] Phase 4 — Backend security and optimization
+- [x] Phase 4 — Backend security and optimization
   - [x] Rate limiting
-  - [ ] Concurrency control
-  - [ ] Security hardening and dependency review
-  - [ ] Secret-safe request logging
-  - [ ] Graceful shutdown
-  - [ ] Expanded API documentation
+  - [x] Concurrency control
+  - [x] Security hardening and dependency review
+  - [x] Secret-safe request logging
+  - [x] Graceful shutdown for standalone hosting
+  - [x] OpenAPI documentation
 - [x] Phase 5 — React frontend and recipe discovery interface
 - [x] Phase 6 — Frontend/backend integration, BYOK UI and error handling
-- [ ] Phase 7 — Automated tests, production configuration and deployment
+- [x] Phase 7 — Automated tests, production configuration and deployment
 
 ### Future possibilities
 
+- End-to-end browser tests and production load testing
+- Distributed rate limiting and concurrency coordination
 - Customizable pantry and ingredient inventory
 - Saved recipes, favorites and meal planning
 - Shopping lists based on missing ingredients
